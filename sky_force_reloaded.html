@@ -16,7 +16,8 @@
     <div class="title-font logo-glow text-xs md:text-sm tracking-[0.3em] font-black">
       SKY FORCE
     </div>
-    <div class="flex gap-1.5 md:gap-2">
+    <div class="flex gap-1.5 md:gap-2 items-center">
+      <button type="button" id="btn-pause" class="pause-btn hidden pointer-events-auto" title="Pause (P)" aria-label="Pause">⏸</button>
       <div id="chip-score" class="stat-chip score score-sky">
         <span id="hud-score" class="value score-sky-value">000 000</span>
       </div>
@@ -110,6 +111,18 @@
         <p class="text-slate-400 text-xs mb-4">Earn all 4 medals to unlock the next difficulty</p>
         <div id="stage-map-list" class="stage-map-list"></div>
         <button id="btn-stages-back" class="btn-secondary title-font w-full mt-5 py-3 rounded-xl text-sm">BACK</button>
+      </div>
+    </div>
+
+    <div id="overlay-pause" class="hidden absolute inset-0 flex items-center justify-center bg-slate-950/85 backdrop-blur-md z-45 pointer-events-auto">
+      <div class="overlay-panel text-center px-8 py-8 mx-4 max-w-sm w-full">
+        <h2 class="title-font text-2xl font-black tracking-wider text-cyan-300 mb-6">PAUSED</h2>
+        <div class="flex flex-col gap-2 pointer-events-auto">
+          <button id="btn-pause-resume" class="btn-launch title-font px-8 py-3 rounded-xl text-sm">RESUME</button>
+          <button id="btn-pause-restart" class="btn-secondary title-font px-8 py-3 rounded-xl text-sm">RESTART</button>
+          <button id="btn-pause-quit" class="btn-secondary title-font px-8 py-3 rounded-xl text-sm">QUIT TO MAP</button>
+        </div>
+        <p class="text-slate-500 text-[10px] mt-4 uppercase tracking-widest">P or Esc to resume</p>
       </div>
     </div>
 

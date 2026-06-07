@@ -646,7 +646,21 @@ kbd.key {
   100% { opacity: 0; transform: translate(-50%, -58%) scale(0.95); }
 }
 
-.hangar-panel { max-height: min(90vh, 720px); overflow-y: auto; }
+.pause-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #67e8f9;
+  font-size: 1rem;
+  line-height: 1;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.15);
+}
+.pause-btn:active { transform: scale(0.96); }
+
+#overlay-pause { z-index: 45; }
+
 .hangar-grid { display: flex; flex-direction: column; gap: 0.65rem; }
 .hangar-card {
   background: rgba(15, 23, 42, 0.65);

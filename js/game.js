@@ -46,6 +46,7 @@ class Game {
     this.hitFlash = 0;
     this.screenShake = 0;
     this.maxLives = 3;
+    this.paused = false;
 
     this.background = new Background(canvas.width, canvas.height);
     this.player = new Player(canvas.width / 2, canvas.height * FLIGHT_LANE.center);
@@ -141,6 +142,7 @@ class Game {
 
   start() {
     this.running = true;
+    this.paused = false;
     this.lastTime = performance.now();
 
     if (this.mode === 'stage' && this.stageData) {
@@ -184,10 +186,31 @@ class Game {
 
   stop() {
     this.running = false;
+    this.paused = false;
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
+  }
+
+  pause() {
+    if (!this.running || this.paused) return false;
+    this.paused = true;
+    this.running = false;
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+    return true;
+  }
+
+  resume() {
+    if (!this.paused) return false;
+    this.paused = false;
+    this.running = true;
+    this.lastTime = performance.now();
+    this.rafId = requestAnimationFrame((t) => this.loop(t));
+    return true;
   }
 
   loop(now) {

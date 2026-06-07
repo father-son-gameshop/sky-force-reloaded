@@ -4,6 +4,7 @@ const overlayHangar = document.getElementById('overlay-hangar');
 const overlayStageMap = document.getElementById('overlay-stage-map');
 const overlayGameOver = document.getElementById('overlay-gameover');
 const overlayStageClear = document.getElementById('overlay-stage-clear');
+const overlayPause = document.getElementById('overlay-pause');
 const dilationOverlay = document.getElementById('dilation-overlay');
 const hitFlash = document.getElementById('hit-flash');
 const niceFeedback = document.getElementById('nice-feedback');
@@ -44,6 +45,10 @@ const btnClearNext = document.getElementById('btn-clear-next');
 const btnAbilityLaser = document.getElementById('btn-ability-laser');
 const btnAbilityShield = document.getElementById('btn-ability-shield');
 const btnAbilityBomb = document.getElementById('btn-ability-bomb');
+const btnPause = document.getElementById('btn-pause');
+const btnPauseResume = document.getElementById('btn-pause-resume');
+const btnPauseRestart = document.getElementById('btn-pause-restart');
+const btnPauseQuit = document.getElementById('btn-pause-quit');
 const chargeLaser = document.getElementById('charge-laser');
 const chargeShield = document.getElementById('charge-shield');
 const chargeBomb = document.getElementById('charge-bomb');
@@ -91,9 +96,11 @@ function hideAllOverlays() {
   overlayStageMap.classList.add('hidden');
   overlayGameOver.classList.add('hidden');
   overlayStageClear.classList.add('hidden');
+  overlayPause?.classList.add('hidden');
   if (btnClearNext) btnClearNext.classList.add('hidden');
   abilityBar.classList.add('hidden');
   if (medalRunTrack) medalRunTrack.classList.add('hidden');
+  btnPause?.classList.add('hidden');
 }
 
 function showMenu() {
@@ -118,6 +125,45 @@ function openHangar(tab = 'upgrades') {
   hideAllOverlays();
   overlayHangar.classList.remove('hidden');
   showHangarTab(tab);
+}
+
+function openPause() {
+  if (!game || !game.running || game.paused) return;
+  if (!game.pause()) return;
+  overlayPause?.classList.remove('hidden');
+}
+
+function closePause(resume = true) {
+  overlayPause?.classList.add('hidden');
+  if (resume && game?.paused) game.resume();
+}
+
+function restartFromPause() {
+  overlayPause?.classList.add('hidden');
+  if (!game) return;
+  if (currentMode === 'stage' && currentStageId) {
+    const stage = getStageById(currentStageId);
+    if (stage) {
+      startGame('stage', stage, currentStageId, currentDifficulty);
+      return;
+    }
+  }
+  startGame('arcade');
+}
+
+function quitFromPause() {
+  overlayPause?.classList.add('hidden');
+  if (game) {
+    game.stop();
+    game = null;
+  }
+  if (currentMode === 'stage') {
+    hideAllOverlays();
+    overlayStageMap.classList.remove('hidden');
+    renderStageMap();
+  } else {
+    showMenu();
+  }
 }
 
 function showHangarTab(tab) {
@@ -692,6 +738,7 @@ function startGame(mode = 'arcade', stageData = null, stageId = null, difficulty
 
   if (mode === 'arcade') showBanner('WAVE 1', 'wave');
   updateAbilityBar(game.runCharges);
+  btnPause?.classList.remove('hidden');
   game.start();
 }
 
@@ -735,6 +782,21 @@ btnAbilityLaser.addEventListener('click', () => game?.useAbility('laser'));
 btnAbilityShield.addEventListener('click', () => game?.useAbility('shield'));
 btnAbilityBomb.addEventListener('click', () => game?.useAbility('bomb'));
 
+btnPause?.addEventListener('click', openPause);
+btnPauseResume?.addEventListener('click', () => closePause(true));
+btnPauseRestart?.addEventListener('click', restartFromPause);
+btnPauseQuit?.addEventListener('click', quitFromPause);
+
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'p' && e.key !== 'P' && e.key !== 'Escape') return;
+  if (!game || (!game.running && !game.paused)) return;
+  if (overlayPause && !overlayPause.classList.contains('hidden')) {
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') closePause(true);
+    return;
+  }
+  if (game.running) openPause();
+});
+
 refreshMenu();
 
 window.__SKY_FORCE__ = {
@@ -742,6 +804,7 @@ window.__SKY_FORCE__ = {
     if (!game) return null;
     return {
       running: game.running,
+      paused: game.paused,
       mode: game.mode,
       stageId: game.stageData?.id ?? null,
       stageName: game.stageData?.name ?? null,
