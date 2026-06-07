@@ -105,6 +105,34 @@
       </div>
     </div>
 
+    <div id="overlay-settings" class="hidden absolute inset-0 flex items-center justify-center bg-slate-950/85 backdrop-blur-md z-40 overflow-y-auto py-6 pointer-events-auto">
+      <div class="overlay-panel text-left px-5 py-6 mx-4 max-w-lg w-full pointer-events-auto">
+        <h2 class="title-font text-xl font-black tracking-wider text-violet-300 mb-4">SETTINGS</h2>
+        <div class="settings-grid space-y-4">
+          <label class="settings-row">
+            <span>SFX volume</span>
+            <input id="setting-sfx" type="range" min="0" max="100" value="80">
+            <span id="setting-sfx-val" class="settings-val">80</span>
+          </label>
+          <label class="settings-row">
+            <span>Music volume</span>
+            <input id="setting-music" type="range" min="0" max="100" value="70">
+            <span id="setting-music-val" class="settings-val">70</span>
+          </label>
+          <label class="settings-row settings-toggle">
+            <span>Screen shake</span>
+            <input id="setting-shake" type="checkbox" checked>
+          </label>
+          <label class="settings-row settings-toggle">
+            <span>Mute (prep for audio)</span>
+            <input id="setting-mute" type="checkbox">
+          </label>
+        </div>
+        <button id="btn-settings-clear" class="btn-secondary title-font w-full mt-6 py-3 rounded-xl text-sm text-rose-300">CLEAR SAVE DATA</button>
+        <button id="btn-settings-back" class="btn-secondary title-font w-full mt-3 py-3 rounded-xl text-sm">BACK</button>
+      </div>
+    </div>
+
     <div id="overlay-stage-map" class="hidden absolute inset-0 flex items-center justify-center bg-slate-950/85 backdrop-blur-md z-40 overflow-y-auto py-6">
       <div class="overlay-panel text-center px-6 py-6 mx-4 max-w-md w-full pointer-events-auto">
         <h2 class="title-font text-xl font-black tracking-wider text-violet-300 mb-1">STAGE SELECT</h2>
@@ -143,6 +171,9 @@
           </button>
           <button id="btn-arcade" class="btn-secondary title-font px-8 py-3 rounded-xl text-sm tracking-wider">
             ARCADE — ENDLESS
+          </button>
+          <button id="btn-settings" class="btn-secondary title-font px-8 py-3 rounded-xl text-sm tracking-wider">
+            SETTINGS
           </button>
         </div>
         <ul class="control-list text-left text-slate-300 text-sm space-y-2 mb-4 inline-block">
@@ -211,6 +242,7 @@
   <script src="js/powerups.js"></script>
   <script src="js/player.js"></script>
   <script src="js/save.js"></script>
+  <script src="js/settings.js"></script>
   <script src="js/economy/hangar-data.js"></script>
   <script src="js/hangar.js"></script>
   <script src="js/economy/collection-data.js"></script>

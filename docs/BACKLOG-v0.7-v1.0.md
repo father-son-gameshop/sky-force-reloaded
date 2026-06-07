@@ -23,12 +23,13 @@ Priority: **P0** (next sprint) → **P1** (v0.8–0.9) → **P2** (v1.0 polish) 
 
 ### SKY-702 — Pause menu + mute prep
 
+**Status:** Done  
 **Description:** S05 pause overlay — resume, restart stage, quit to map; hook for future audio mute.  
 **Acceptance criteria:**
-- [ ] `P` / pause button pauses simulation (`game.running = false`)
-- [ ] Resume restores state; restart reloads same stage/difficulty
-- [ ] Arcade pause → retry wave 1 or menu
-- [ ] No hangar / Fleet / parts purchase from pause (see SKY-706)
+- [x] `P` / pause button pauses simulation (`game.running = false`)
+- [x] Resume restores state; restart reloads same stage/difficulty
+- [x] Arcade pause → retry wave 1 or menu
+- [x] No hangar / Fleet / parts purchase from pause (see SKY-706)
 
 **Open questions:** Pause during boss phase — yes (default).
 
@@ -36,10 +37,11 @@ Priority: **P0** (next sprint) → **P1** (v0.8–0.9) → **P2** (v1.0 polish) 
 
 ### SKY-703 — Settings screen (minimal)
 
+**Status:** Done  
 **Description:** S11 — SFX/music sliders (no audio yet = stored prefs), screen shake toggle, clear save with confirm.  
 **Acceptance criteria:**
-- [ ] Settings persist in localStorage
-- [ ] Clear save resets hangar, cards, fleet, medals
+- [x] Settings persist in localStorage
+- [x] Clear save resets hangar, cards, fleet, medals
 
 ---
 
@@ -73,7 +75,7 @@ Priority: **P0** (next sprint) → **P1** (v0.8–0.9) → **P2** (v1.0 polish) 
 **Acceptance criteria:**
 - [x] Opening hangar while `game.running` is blocked (no shop mid-run)
 - [x] Fleet tab + UNLOCK ★ buttons work reliably from title hangar (`pointer-events`, z-index)
-- [ ] Pause overlay (702) lists Resume / Restart / Quit only — no Fleet/parts entry
+- [x] Pause overlay (702) lists Resume / Restart / Quit only — no Fleet/parts entry
 - [x] Copy clarifies: “Unlock ships with banked ★ between runs”
 
 **Files:** `js/main.js`, `sky_force_reloaded.html`, `css/ui.css`, `docs/UI-SPEC.md`

@@ -140,7 +140,8 @@ const SkyForceSave = {
     return this.load().unlockedStages.includes(stageId);
   },
 
-  getHangarLevels() {
-    return { ...(this.load().hangar || {}) };
+  clearSave() {
+    localStorage.removeItem(SKY_FORCE_SAVE_KEY);
+    return this._default();
   },
 };

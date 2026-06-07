@@ -5,6 +5,7 @@ const overlayStageMap = document.getElementById('overlay-stage-map');
 const overlayGameOver = document.getElementById('overlay-gameover');
 const overlayStageClear = document.getElementById('overlay-stage-clear');
 const overlayPause = document.getElementById('overlay-pause');
+const overlaySettings = document.getElementById('overlay-settings');
 const dilationOverlay = document.getElementById('dilation-overlay');
 const hitFlash = document.getElementById('hit-flash');
 const niceFeedback = document.getElementById('nice-feedback');
@@ -49,6 +50,15 @@ const btnPause = document.getElementById('btn-pause');
 const btnPauseResume = document.getElementById('btn-pause-resume');
 const btnPauseRestart = document.getElementById('btn-pause-restart');
 const btnPauseQuit = document.getElementById('btn-pause-quit');
+const btnSettings = document.getElementById('btn-settings');
+const btnSettingsBack = document.getElementById('btn-settings-back');
+const btnSettingsClear = document.getElementById('btn-settings-clear');
+const settingSfx = document.getElementById('setting-sfx');
+const settingMusic = document.getElementById('setting-music');
+const settingShake = document.getElementById('setting-shake');
+const settingMute = document.getElementById('setting-mute');
+const settingSfxVal = document.getElementById('setting-sfx-val');
+const settingMusicVal = document.getElementById('setting-music-val');
 const chargeLaser = document.getElementById('charge-laser');
 const chargeShield = document.getElementById('charge-shield');
 const chargeBomb = document.getElementById('charge-bomb');
@@ -97,6 +107,7 @@ function hideAllOverlays() {
   overlayGameOver.classList.add('hidden');
   overlayStageClear.classList.add('hidden');
   overlayPause?.classList.add('hidden');
+  overlaySettings?.classList.add('hidden');
   if (btnClearNext) btnClearNext.classList.add('hidden');
   abilityBar.classList.add('hidden');
   if (medalRunTrack) medalRunTrack.classList.add('hidden');
@@ -164,6 +175,39 @@ function quitFromPause() {
   } else {
     showMenu();
   }
+}
+
+function bindSettingsForm(settings) {
+  if (settingSfx) {
+    settingSfx.value = settings.sfxVolume;
+    if (settingSfxVal) settingSfxVal.textContent = settings.sfxVolume;
+  }
+  if (settingMusic) {
+    settingMusic.value = settings.musicVolume;
+    if (settingMusicVal) settingMusicVal.textContent = settings.musicVolume;
+  }
+  if (settingShake) settingShake.checked = settings.screenShake !== false;
+  if (settingMute) settingMute.checked = !!settings.mute;
+}
+
+function readSettingsForm() {
+  return {
+    sfxVolume: parseInt(settingSfx?.value || '80', 10),
+    musicVolume: parseInt(settingMusic?.value || '70', 10),
+    screenShake: settingShake?.checked !== false,
+    mute: !!settingMute?.checked,
+  };
+}
+
+function openSettings() {
+  if (isRunActive()) return;
+  hideAllOverlays();
+  bindSettingsForm(SkyForceSettings.load());
+  overlaySettings?.classList.remove('hidden');
+}
+
+function saveSettingsFromForm() {
+  SkyForceSettings.write(readSettingsForm());
 }
 
 function showHangarTab(tab) {
@@ -743,6 +787,28 @@ function startGame(mode = 'arcade', stageData = null, stageId = null, difficulty
 }
 
 btnHangar.addEventListener('click', () => openHangar('upgrades'));
+btnSettings?.addEventListener('click', openSettings);
+btnSettingsBack?.addEventListener('click', () => {
+  saveSettingsFromForm();
+  showMenu();
+});
+btnSettingsClear?.addEventListener('click', () => {
+  if (!window.confirm('Clear all save data? Hangar, cards, fleet, and medals will reset.')) return;
+  SkyForceSave.clearSave();
+  saveSettingsFromForm();
+  refreshMenu();
+  showMenu();
+});
+[settingSfx, settingMusic].forEach((el) => {
+  el?.addEventListener('input', () => {
+    if (el === settingSfx && settingSfxVal) settingSfxVal.textContent = el.value;
+    if (el === settingMusic && settingMusicVal) settingMusicVal.textContent = el.value;
+    saveSettingsFromForm();
+  });
+});
+[settingShake, settingMute].forEach((el) => {
+  el?.addEventListener('change', saveSettingsFromForm);
+});
 tabUpgrades?.addEventListener('click', () => showHangarTab('upgrades'));
 tabFleet?.addEventListener('click', () => showHangarTab('fleet'));
 tabAlbum?.addEventListener('click', () => showHangarTab('album'));

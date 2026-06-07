@@ -813,7 +813,7 @@ class Game {
   draw() {
     const { ctx, canvas } = this;
     ctx.save();
-    if (this.screenShake > 0) {
+    if (this.screenShake > 0 && SkyForceSettings.screenShakeEnabled()) {
       const s = this.screenShake * 6;
       ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
     }
