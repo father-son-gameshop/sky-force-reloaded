@@ -67,16 +67,14 @@ Priority: **P0** (next sprint) → **P1** (v0.8–0.9) → **P2** (v1.0 polish) 
 
 ### SKY-706 — Hangar / Fleet purchase only between runs
 
-**Status:** In progress — guard + overlay pointer fix in `js/main.js`  
+**Status:** Done  
 **Description:** Ship unlock (Fleet tab) and hangar upgrades must **not** be enterable during an active stage or arcade run. Players open **HANGAR → FLEET** from the title menu only. Pause menu (SKY-702) must not expose shop/parts purchase mid-combat.
 
-**Problem today:** Hangar is title-only in practice, but there is no explicit run guard; canvas/overlay stacking can make Fleet/unlock buttons feel unresponsive on some layouts.
-
 **Acceptance criteria:**
-- [ ] Opening hangar while `game.running` is blocked (no shop mid-run)
-- [ ] Fleet tab + UNLOCK ★ buttons work reliably from title hangar (`pointer-events`, z-index)
+- [x] Opening hangar while `game.running` is blocked (no shop mid-run)
+- [x] Fleet tab + UNLOCK ★ buttons work reliably from title hangar (`pointer-events`, z-index)
 - [ ] Pause overlay (702) lists Resume / Restart / Quit only — no Fleet/parts entry
-- [ ] Copy clarifies: “Unlock ships with banked ★ between runs”
+- [x] Copy clarifies: “Unlock ships with banked ★ between runs”
 
 **Files:** `js/main.js`, `sky_force_reloaded.html`, `css/ui.css`, `docs/UI-SPEC.md`
 

@@ -670,6 +670,8 @@ kbd.key {
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+  cursor: pointer;
+  pointer-events: auto;
 }
 .hangar-upgrade-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -886,6 +888,8 @@ kbd.key {
   font-size: 0.55rem;
   font-weight: 700;
   letter-spacing: 0.06em;
+  cursor: pointer;
+  pointer-events: auto;
 }
 .hangar-tab.active {
   border-color: rgba(34, 211, 238, 0.55);

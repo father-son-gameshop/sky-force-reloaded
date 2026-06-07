@@ -106,7 +106,7 @@ function showMenu() {
 }
 
 function isRunActive() {
-  return !!game?.running;
+  return !!game && (game.running || game.paused);
 }
 
 function openHangar(tab = 'upgrades') {
