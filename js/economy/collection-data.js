@@ -25,6 +25,7 @@ window.COLLECTION_CONFIG = {
     crateCard: 0.12,
     elitePart: 0.06,
     radarPart: 0.05,
+    radarTempCard: 0.03,
     cratePowerup: 0.85,
   },
   ships: {

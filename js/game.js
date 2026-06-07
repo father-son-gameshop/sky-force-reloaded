@@ -518,6 +518,19 @@ class Game {
     const luck = this._luckMult();
     const spawnX = x + (Math.random() - 0.5) * 32;
     const spawnY = this._lootSpawnY();
+
+    if (source === 'radar') {
+      const temp = CollectionSystem.rollTempCardDrop('radar', luck);
+      if (temp) {
+        const save = SkyForceSave.load();
+        CollectionSystem.activateTemporaryCard(save, temp.id);
+        SkyForceSave.write(save);
+        this.callbacks.onTempCardActivated?.(temp);
+        this.fx.burst(spawnX, spawnY, { count: 14, speed: 100, color: '#fde047', life: 0.45 });
+        return;
+      }
+    }
+
     const card = CollectionSystem.rollCardDrop(source, luck);
     if (card) {
       this._grantLootDrop('card', card.id, spawnX, spawnY);

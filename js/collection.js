@@ -84,6 +84,15 @@ const CollectionSystem = {
     return pool[Math.floor(Math.random() * pool.length)];
   },
 
+  rollTempCardDrop(source, luckMult = 1) {
+    if (source !== 'radar') return null;
+    const rates = this.config().dropRates;
+    const rate = (rates.radarTempCard || 0.03) * luckMult;
+    if (Math.random() > rate) return null;
+    const pool = this.config().cards.temporary;
+    return pool[Math.floor(Math.random() * pool.length)];
+  },
+
   rollPartDrop(luckMult = 1, source = 'elite') {
     const rates = this.config().dropRates;
     const rate = (source === 'radar' ? rates.radarPart : rates.elitePart) * luckMult;
@@ -146,19 +155,42 @@ const CollectionSystem = {
   },
 
   getActiveTempEffects(save) {
+    this.pruneExpiredTempCards(save);
     const now = Date.now();
     const active = save.activeTempCards || {};
     const effects = { damageMult: 1, starPickupMult: 1 };
     Object.keys(active).forEach((id) => {
-      if (active[id] < now) {
-        delete active[id];
-        return;
-      }
+      if (active[id] < now) return;
       const def = this.getCardDef(id);
       if (def?.effect?.damageMult) effects.damageMult *= def.effect.damageMult;
       if (def?.effect?.starPickupMult) effects.starPickupMult *= def.effect.starPickupMult;
     });
     return effects;
+  },
+
+  pruneExpiredTempCards(save) {
+    const now = Date.now();
+    const active = save.activeTempCards || {};
+    let changed = false;
+    Object.keys(active).forEach((id) => {
+      if (active[id] < now) {
+        delete active[id];
+        changed = true;
+      }
+    });
+    return changed;
+  },
+
+  listActiveTempCards(save) {
+    this.pruneExpiredTempCards(save);
+    const now = Date.now();
+    return Object.entries(save.activeTempCards || {})
+      .filter(([, exp]) => exp > now)
+      .map(([id, expiresAt]) => {
+        const def = this.getCardDef(id);
+        return { id, name: def?.name || id, expiresAt };
+      })
+      .sort((a, b) => a.expiresAt - b.expiresAt);
   },
 
   aggregatePassiveEffects(save) {

@@ -86,6 +86,8 @@ const hud = {
   clearRunStars: document.getElementById('clear-run-stars'),
   clearBankedStars: document.getElementById('clear-banked-stars'),
   hostages: document.getElementById('hud-hostages'),
+  tempLabel: document.getElementById('hud-temp-label'),
+  tempTimer: document.getElementById('hud-temp-timer'),
 };
 
 let lastScore = 0;
@@ -93,11 +95,45 @@ let currentMode = 'arcade';
 let currentStageId = null;
 let currentDifficulty = 'normal';
 let game = null;
+const chipTemp = document.getElementById('chip-temp');
+let tempHudInterval = null;
+
+function updateTempHud(persist = true) {
+  const save = SkyForceSave.load();
+  if (CollectionSystem.pruneExpiredTempCards(save) && persist) SkyForceSave.write(save);
+  const active = CollectionSystem.listActiveTempCards(save);
+  if (!chipTemp) return active;
+  if (!active.length) {
+    chipTemp.classList.add('hidden');
+    return active;
+  }
+  chipTemp.classList.remove('hidden');
+  const first = active[0];
+  const sec = Math.max(0, Math.ceil((first.expiresAt - Date.now()) / 1000));
+  const mins = Math.floor(sec / 60);
+  const rem = sec % 60;
+  if (hud.tempTimer) hud.tempTimer.textContent = `${mins}:${String(rem).padStart(2, '0')}`;
+  if (hud.tempLabel) hud.tempLabel.textContent = first.name.split(' ')[0];
+  return active;
+}
+
+function startTempHudTimer() {
+  clearInterval(tempHudInterval);
+  updateTempHud();
+  tempHudInterval = setInterval(() => updateTempHud(), 1000);
+}
+
+function stopTempHudTimer() {
+  clearInterval(tempHudInterval);
+  tempHudInterval = null;
+  chipTemp?.classList.add('hidden');
+}
 
 function refreshMenu() {
   const stars = SkyForceSave.getBankedStars();
   if (menuBankedStars) menuBankedStars.textContent = stars.toLocaleString();
   if (hangarStars) hangarStars.textContent = stars.toLocaleString();
+  updateTempHud();
 }
 
 function hideAllOverlays() {
@@ -117,6 +153,7 @@ function hideAllOverlays() {
 function showMenu() {
   if (game) game.stop();
   game = null;
+  stopTempHudTimer();
   hideAllOverlays();
   overlayStart.classList.remove('hidden');
   bossBar.classList.add('hidden');
@@ -289,9 +326,14 @@ function renderFleet() {
 function renderAlbum() {
   if (!hangarAlbum) return;
   const save = SkyForceSave.load();
+  if (CollectionSystem.pruneExpiredTempCards(save)) SkyForceSave.write(save);
   hangarAlbum.innerHTML = '';
   const owned = new Set(CollectionSystem.ownedCards(save));
   const pending = new Set(save.runUnconfirmed?.cards || []);
+  const permHead = document.createElement('p');
+  permHead.className = 'text-cyan-300/80 text-[10px] uppercase tracking-widest mb-2';
+  permHead.textContent = 'Permanent cards';
+  hangarAlbum.appendChild(permHead);
   COLLECTION_CONFIG.cards.permanent.forEach((card) => {
     const cardEl = document.createElement('div');
     const isOwned = owned.has(card.id);
@@ -306,9 +348,30 @@ function renderAlbum() {
     `;
     hangarAlbum.appendChild(cardEl);
   });
+  const tempHead = document.createElement('p');
+  tempHead.className = 'text-amber-300/80 text-[10px] uppercase tracking-widest mt-4 mb-2';
+  tempHead.textContent = 'Temporary boosts';
+  hangarAlbum.appendChild(tempHead);
+  const activeTemps = CollectionSystem.listActiveTempCards(save);
+  COLLECTION_CONFIG.cards.temporary.forEach((card) => {
+    const active = activeTemps.find((t) => t.id === card.id);
+    const cardEl = document.createElement('div');
+    cardEl.className = `album-card${active ? ' owned' : ''}`;
+    const timer = active
+      ? `${Math.ceil((active.expiresAt - Date.now()) / 1000)}s left`
+      : 'Drop from radar towers (~3%)';
+    cardEl.innerHTML = `
+      <span class="album-num">⏱</span>
+      <div>
+        <div class="album-name">${card.name}${active ? ' (active)' : ''}</div>
+        <div class="album-desc">${card.desc} · ${timer}</div>
+      </div>
+    `;
+    hangarAlbum.appendChild(cardEl);
+  });
   const hint = document.createElement('p');
   hint.className = 'text-slate-500 text-xs mt-3';
-  hint.textContent = 'Cards drop from elites and crates. Unlock ships with banked ★ in the Fleet tab — parts no longer gate ships.';
+  hint.textContent = 'Permanent cards drop from elites/crates. Temporary boosts activate on radar drop and apply to the next runs within the timer.';
   hangarAlbum.appendChild(hint);
 }
 
