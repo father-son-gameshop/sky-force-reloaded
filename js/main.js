@@ -105,6 +105,21 @@ function showMenu() {
   refreshMenu();
 }
 
+function isRunActive() {
+  return !!game?.running;
+}
+
+function openHangar(tab = 'upgrades') {
+  if (isRunActive()) return;
+  if (game) {
+    game.stop();
+    game = null;
+  }
+  hideAllOverlays();
+  overlayHangar.classList.remove('hidden');
+  showHangarTab(tab);
+}
+
 function showHangarTab(tab) {
   const tabs = { upgrades: tabUpgrades, fleet: tabFleet, album: tabAlbum };
   const panels = { upgrades: panelUpgrades, fleet: panelFleet, album: panelAlbum };
@@ -680,11 +695,7 @@ function startGame(mode = 'arcade', stageData = null, stageId = null, difficulty
   game.start();
 }
 
-btnHangar.addEventListener('click', () => {
-  hideAllOverlays();
-  overlayHangar.classList.remove('hidden');
-  showHangarTab('upgrades');
-});
+btnHangar.addEventListener('click', () => openHangar('upgrades'));
 tabUpgrades?.addEventListener('click', () => showHangarTab('upgrades'));
 tabFleet?.addEventListener('click', () => showHangarTab('fleet'));
 tabAlbum?.addEventListener('click', () => showHangarTab('album'));

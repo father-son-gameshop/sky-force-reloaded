@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Self-improve loop: run heuristic agent → tune config → repeat.
+ * Legacy self-improve loop: run heuristic agent → tune config → repeat.
+ * For full analyze + memory + backlog, use improve-loop.js instead.
  * Usage: node improve.js --headless --generations 3 --turns 80 --tick 500
  */
 import { spawnSync } from 'child_process';
@@ -46,9 +47,13 @@ function runTune(logPath) {
 }
 
 function targetsMet(metrics, cfg) {
-  return metrics.finalWave >= cfg.targets.minWave
-    && metrics.hitsTaken <= cfg.targets.maxHitsPer80Turns
-    && metrics.finalScore >= cfg.targets.minScore;
+  const t = cfg.targets;
+  if (t.stageClear && !metrics.stageCleared) return false;
+  if (t.minRunStars != null && (metrics.finalRunStars ?? 0) < t.minRunStars) return false;
+  if (t.sectionsReached != null && (metrics.sectionsReached ?? metrics.finalWave) < t.sectionsReached) return false;
+  return metrics.finalWave >= t.minWave
+    && metrics.hitsTaken <= (t.maxHitsPer80Turns ?? t.maxHits ?? 99)
+    && metrics.finalScore >= t.minScore;
 }
 
 function main() {

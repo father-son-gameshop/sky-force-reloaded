@@ -78,7 +78,7 @@
       </div>
     </div>
 
-    <div id="overlay-hangar" class="hidden absolute inset-0 flex items-center justify-center bg-slate-950/85 backdrop-blur-md z-40 overflow-y-auto py-6">
+    <div id="overlay-hangar" class="hidden absolute inset-0 flex items-center justify-center bg-slate-950/85 backdrop-blur-md z-40 overflow-y-auto py-6 pointer-events-auto">
       <div class="overlay-panel hangar-panel text-left px-5 py-6 mx-4 max-w-lg w-full pointer-events-auto">
         <div class="flex justify-between items-center mb-4">
           <h2 class="title-font text-xl font-black tracking-wider text-cyan-300">HANGAR</h2>
@@ -93,6 +93,7 @@
           <div id="hangar-modules" class="hangar-grid"></div>
         </div>
         <div id="hangar-panel-fleet" class="hidden">
+          <p class="text-slate-400 text-xs mb-3">Unlock ships with banked ★ between runs — not during an active stage.</p>
           <div id="hangar-fleet" class="fleet-grid"></div>
         </div>
         <div id="hangar-panel-album" class="hidden">

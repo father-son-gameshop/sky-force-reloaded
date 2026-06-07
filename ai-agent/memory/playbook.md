@@ -24,3 +24,6 @@ version: 1
 ## Do not repeat
 - Chasing pickups through bullet hell.
 - Holding one direction >5 consecutive turns without dodge reason.
+## Auto-learned (from logs)
+- runStars flat for 10 ticks while combat active
+- Section 1 stalled for 25 ticks

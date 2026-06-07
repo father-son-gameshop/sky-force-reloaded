@@ -28,6 +28,7 @@ Priority: **P0** (next sprint) → **P1** (v0.8–0.9) → **P2** (v1.0 polish) 
 - [ ] `P` / pause button pauses simulation (`game.running = false`)
 - [ ] Resume restores state; restart reloads same stage/difficulty
 - [ ] Arcade pause → retry wave 1 or menu
+- [ ] No hangar / Fleet / parts purchase from pause (see SKY-706)
 
 **Open questions:** Pause during boss phase — yes (default).
 
@@ -64,7 +65,22 @@ Priority: **P0** (next sprint) → **P1** (v0.8–0.9) → **P2** (v1.0 polish) 
 
 ---
 
-## P1 — v0.8–0.9 (content + depth)
+### SKY-706 — Hangar / Fleet purchase only between runs
+
+**Status:** In progress — guard + overlay pointer fix in `js/main.js`  
+**Description:** Ship unlock (Fleet tab) and hangar upgrades must **not** be enterable during an active stage or arcade run. Players open **HANGAR → FLEET** from the title menu only. Pause menu (SKY-702) must not expose shop/parts purchase mid-combat.
+
+**Problem today:** Hangar is title-only in practice, but there is no explicit run guard; canvas/overlay stacking can make Fleet/unlock buttons feel unresponsive on some layouts.
+
+**Acceptance criteria:**
+- [ ] Opening hangar while `game.running` is blocked (no shop mid-run)
+- [ ] Fleet tab + UNLOCK ★ buttons work reliably from title hangar (`pointer-events`, z-index)
+- [ ] Pause overlay (702) lists Resume / Restart / Quit only — no Fleet/parts entry
+- [ ] Copy clarifies: “Unlock ships with banked ★ between runs”
+
+**Files:** `js/main.js`, `sky_force_reloaded.html`, `css/ui.css`, `docs/UI-SPEC.md`
+
+---
 
 ### SKY-801 — Stage 3 skeleton (“Orbital Fortress”)
 
@@ -203,13 +219,14 @@ Priority: **P0** (next sprint) → **P1** (v0.8–0.9) → **P2** (v1.0 polish) 
 
 ```mermaid
 flowchart LR
-  A[SKY-701 balance] --> B[SKY-702 pause]
-  B --> C[SKY-703 settings]
-  C --> D[SKY-704 temp cards]
-  D --> E[SKY-705 stage 2]
+  A[SKY-701 balance] --> B[SKY-706 hangar access]
+  B --> C[SKY-702 pause]
+  C --> D[SKY-703 settings]
+  D --> E[SKY-704 temp cards]
+  E --> F[SKY-705 stage 2]
 ```
 
-**Estimated effort:** 701 done · 702–703 ~1 day · 704 ~0.5 day · 705 ~1–2 days.
+**Estimated effort:** 701 done · 706 ~0.5 day · 702–703 ~1 day · 704 ~0.5 day · 705 done.
 
 ---
 
