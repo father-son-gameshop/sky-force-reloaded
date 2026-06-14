@@ -47,6 +47,18 @@ node improve.js --headless --generations 3 --turns 60 --tick 500
 | `lib/heuristic.js` | Rule-based move picker (+ stage hints) |
 | `tune.js` | Metric → config patch |
 | `logs/run-*.jsonl` | Session recordings |
+| `design/` | Feature reports (`game-log-design` skill); planned `trend-report.js` / `trajectory.js` |
+
+## Feature design from logs
+
+Use the **`game-log-design`** skill (ai-console) to turn agent sessions into evidence-backed feature RFCs:
+
+```
+ai-console/.claude/skills/game-log-design/
+```
+
+Outputs: `ai-agent/design/YYYY-MM-DD-feature-report.md`  
+See `design/README.md` and `IMPROVEMENT-PLAN.md` § S7.
 
 ## JSONL schema (v2)
 

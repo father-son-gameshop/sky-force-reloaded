@@ -36,6 +36,26 @@ function nearestPickup(state, type) {
   return best;
 }
 
+function findNearest(items, px, py, maxDist) {
+  let best = null;
+  let bestDist = maxDist;
+  for (const item of items) {
+    const d = Math.hypot(item.x - px, item.y - py);
+    if (d < bestDist) {
+      bestDist = d;
+      best = item;
+    }
+  }
+  return best;
+}
+
+function isUnderThreat(state, px, py, radius) {
+  for (const b of state.enemyBullets || []) {
+    if (Math.hypot(b.x - px, b.y - py) < radius) return true;
+  }
+  return false;
+}
+
 function moveToward(px, py, tx, ty) {
   const dx = tx - px;
   const dy = ty - py;
@@ -123,13 +143,36 @@ export function pickHeuristicMove(state, turn, cfg, context = {}) {
 
   if (bullets.length > cfg.bulletHellThreshold || state.boss) {
     let action;
-    if (state.playerX > cfg.safeZoneXMax) action = 'move_left';
-    else if (state.playerX < cfg.safeZoneXMin) action = 'move_right';
-    else if (state.playerY > lane.yMax) action = 'move_up';
-    else if (state.playerY < lane.yMin) action = 'move_down';
-    else if (preferCenter && state.boss) {
-      action = moveToward(state.playerX, state.playerY, lane.anchorX, lane.anchorY);
-    } else action = moveToward(state.playerX, state.playerY, lane.anchorX, lane.anchorY);
+    // Hard X-wall enforcement always first
+    if (state.playerX > cfg.safeZoneXMax) {
+      action = 'move_left';
+    } else if (state.playerX < cfg.safeZoneXMin) {
+      action = 'move_right';
+    } else {
+      // Boss engagement Y: sit at ~35% canvas height so auto-aim reaches the boss.
+      // Non-boss bullet-hell: return to lane anchor Y.
+      const engageY = state.boss && state.canvasH
+        ? state.canvasH * 0.35
+        : lane.anchorY;
+
+      const tooFarSouth = state.playerY > engageY + 25;
+      const tooFarNorth = state.playerY < engageY - 25;
+      const dodge = weightedBulletDodge(state, cfg);
+
+      if (tooFarSouth && dodge !== 'move_down') {
+        // Must move north toward engagement zone; only yield if dodge explicitly says south
+        action = 'move_up';
+      } else if (tooFarNorth && dodge !== 'move_up') {
+        action = 'move_down';
+      } else if (dodge) {
+        action = dodge;
+      } else if (preferCenter) {
+        action = moveToward(state.playerX, state.playerY, lane.anchorX, engageY);
+      } else {
+        // Lateral weave at engagement depth
+        action = turn % 2 === 0 ? 'move_left' : 'move_right';
+      }
+    }
     return avoidRepeat(action, lastAction, sameActionStreak, turn);
   }
 
@@ -147,6 +190,29 @@ export function pickHeuristicMove(state, turn, cfg, context = {}) {
   const dodge = weightedBulletDodge(state, cfg);
   if (dodge) {
     return avoidRepeat(dodge, lastAction, sameActionStreak, turn);
+  }
+
+  // Star collection: only chase stars that are very close AND strictly above the player
+  // (stars below cause oscillation with the forward-pressure rule)
+  const px = state.playerX;
+  const py = state.playerY;
+  const nearStar = findNearest(
+    (state.stars || []).filter(s => s.y < py + 20),  // only stars ahead or lateral
+    px, py, 55
+  );
+  if (nearStar && !isUnderThreat(state, px, py, 60)) {
+    return moveToward(px, py, nearStar.x, nearStar.y);
+  }
+
+  // Forward pressure: only kick in after turn 30 to avoid early oscillation
+  const currentSection = state.sectionsReached ?? state.section ?? state.wave ?? 1;
+  const enemyCount = (state.enemies || []).length;
+  if (currentSection < 2 && turn > 30 && enemyCount < 3 && !state.bossActive && bullets.length < cfg.bulletHellThreshold / 2) {
+    const forwardTarget = py - (state.canvasH ? state.canvasH * 0.10 : 40);
+    const clampedTarget = Math.max(lane.yMin, forwardTarget);
+    if (py > clampedTarget + 8) {
+      return avoidRepeat('move_up', lastAction, sameActionStreak, turn);
+    }
   }
 
   if (state.shieldPct < cfg.shieldSeekPct) {
@@ -168,7 +234,13 @@ export function pickHeuristicMove(state, turn, cfg, context = {}) {
     return avoidRepeat(action, lastAction, sameActionStreak, turn);
   }
 
-  const cycle = ['move_left', 'move_right', 'move_up', 'move_down'];
-  const action = cycle[turn % cycle.length];
+  // Default: seek upper-middle of screen where enemies spawn.
+  // Bias toward anchorY rather than random cycling — keeps the player in kill lanes.
+  const huntY = lane.anchorY - (state.canvasH ? state.canvasH * 0.08 : 30);
+  if (Math.abs(py - huntY) > 15) {
+    return avoidRepeat(py > huntY ? 'move_up' : 'move_down', lastAction, sameActionStreak, turn);
+  }
+  // At hunt depth — gentle lateral sweep to cover enemy spawn columns
+  const action = turn % 4 < 2 ? 'move_left' : 'move_right';
   return avoidRepeat(action, lastAction, sameActionStreak, turn);
 }

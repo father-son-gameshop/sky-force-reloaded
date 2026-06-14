@@ -649,16 +649,38 @@ function updateCombo(state) {
 }
 
 function resizeCanvas() {
-  const maxW = Math.min(window.innerWidth - 16, 480);
-  const maxH = Math.min(window.innerHeight - 80, 854);
+  // Portrait 9:16 play area — size the frame; canvas fills it via CSS width/height 100%.
+  const maxW = Math.min(window.innerWidth - 16, 560);
+  const maxH = window.innerHeight - 72;
   const aspect = 9 / 16;
-  let w = maxW;
-  let h = w / aspect;
-  if (h > maxH) { h = maxH; w = h * aspect; }
+  let h = maxH;
+  let w = h * aspect;
+  if (w > maxW) { w = maxW; h = w / aspect; }
+  w = Math.round(w);
+  h = Math.round(h);
+
+  const frame = canvas.parentElement;
+  if (frame) {
+    frame.style.width = `${w}px`;
+    frame.style.height = `${h}px`;
+  }
+
+  // Internal game resolution (logic coords); display size comes from the frame.
   canvas.width = 360;
   canvas.height = 640;
-  canvas.style.width = `${Math.round(w)}px`;
-  canvas.style.height = `${Math.round(h)}px`;
+  canvas.style.width = '';
+  canvas.style.height = '';
+  canvas.style.maxWidth = 'none';
+  canvas.style.maxHeight = 'none';
+
+  if (game?._renderer3d) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      game._renderer3d.W = rect.width;
+      game._renderer3d.H = rect.height;
+      game._renderer3d._onResize();
+    }
+  }
 }
 
 resizeCanvas();
@@ -693,6 +715,17 @@ function buildCallbacks() {
     onMedalHudUpdate(state) { updateMedalRunTrack(state); },
     onLootPickup(kind, label) {
       showMedalSlide(kind === 'card' ? `CARD: ${label}` : `PART: ${label}`, false);
+    },
+    onTempCardActivated(card) {
+      if (!game) return;
+      const save = SkyForceSave.load();
+      game.hangarStats = CollectionSystem.mergeHangarWithCollection(
+        HangarSystem.statsFromSave(save),
+        save,
+      );
+      game.player.applyHangar(game.hangarStats);
+      updateTempHud();
+      showMedalSlide(`TEMP: ${card.name}`, false);
     },
     onNiceFeedback(text) { showNiceFeedback(text); },
     onAbilityUsed() {
@@ -846,6 +879,7 @@ function startGame(mode = 'arcade', stageData = null, stageId = null, difficulty
   if (mode === 'arcade') showBanner('WAVE 1', 'wave');
   updateAbilityBar(game.runCharges);
   btnPause?.classList.remove('hidden');
+  startTempHudTimer();
   game.start();
 }
 
@@ -981,6 +1015,9 @@ window.__SKY_FORCE__ = {
       } : null,
       powerups: game.powerups.list.filter((p) => p.active).map((p) => ({
         x: Math.round(p.x), y: Math.round(p.y), type: p.type,
+      })),
+      stars: game.stars.list.filter((s) => s.active).map((s) => ({
+        x: Math.round(s.x), y: Math.round(s.y), value: s.value,
       })),
     };
   },

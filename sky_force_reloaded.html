@@ -6,7 +6,7 @@
   <title>Sky Force Reloaded — Browser Shmup</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/ui.css?v=20260614">
 </head>
 <body class="text-slate-100 h-screen w-screen flex flex-col items-center justify-center bg-cosmos">
 
@@ -69,7 +69,7 @@
 
   <div id="game-shell" class="relative flex items-center justify-center w-full h-full z-10">
     <div class="canvas-frame relative">
-      <canvas id="game-canvas" class="max-w-full max-h-full"></canvas>
+      <canvas id="game-canvas"></canvas>
       <div id="dilation-overlay" class="absolute inset-0 flex items-center justify-center pointer-events-none">
         <span class="title-font dilation-label text-xs tracking-[0.4em] font-bold">◈ SLOW ◈</span>
       </div>
@@ -238,6 +238,14 @@
     </div>
   </footer>
 
+  <!-- Three.js r128 — examples/js/ globals work reliably in this version -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
   <script src="js/object-pool.js"></script>
   <script src="js/background.js"></script>
   <script src="js/fx.js"></script>
@@ -264,5 +272,8 @@
   <script src="js/boss.js"></script>
   <script src="js/game.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/three/coords.js"></script>
+  <script src="js/three/factory.js"></script>
+  <script src="js/three/renderer3d.js"></script>
 </body>
 </html>

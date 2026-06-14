@@ -48,6 +48,9 @@ class Game {
     this.maxLives = 3;
     this.paused = false;
 
+    // 3D renderer explosion event queue — drained each frame by Renderer3D.sync()
+    this._explosionQueue = [];
+
     this.background = new Background(canvas.width, canvas.height);
     this.player = new Player(canvas.width / 2, canvas.height * FLIGHT_LANE.center);
     this.player.applyHangar(this.hangarStats);
@@ -69,6 +72,14 @@ class Game {
     this.pointerEverUsed = false;
 
     this._bindInput();
+
+    // Initialize 3D renderer after DOM settles
+    this._renderer3d = null;
+    setTimeout(() => {
+      if (typeof Renderer3D !== 'undefined') {
+        this._renderer3d = new Renderer3D(this.canvas);
+      }
+    }, 0);
   }
 
   _bindInput() {
@@ -427,6 +438,14 @@ class Game {
   _onBossDefeated() {
     const x = this.boss.x;
     const y = this.boss.y;
+    // Queue multiple 3D explosions for dramatic boss death
+    for (let bi = 0; bi < 6; bi++) {
+      this._explosionQueue.push({
+        x: x + (Math.random() - 0.5) * 60,
+        y: y + (Math.random() - 0.5) * 40,
+        color: bi % 2 === 0 ? 0xff6600 : 0xff2200,
+      });
+    }
     const wasStageBoss = this.boss.stageBoss;
     this.boss = null;
     this.bossActive = false;
@@ -566,6 +585,7 @@ class Game {
     this.screenShake = Math.max(this.screenShake, 0.25);
     this.fx.starShower(x, y);
     this.fx.burst(x, y, { count: 18, speed: 140, color: '#fb923c', life: 0.5 });
+    this._explosionQueue.push({ x, y, color: 0xff8800 });
     this._addScore(d.type === 'radar' || d.type === 'fuel' ? 400 : 120);
 
     if (d.dropProfile === 'crate') {
@@ -701,6 +721,12 @@ class Game {
             if (enemy.type === 'tank' || enemy.elite) {
               this.fx.burst(enemy.x, enemy.y, { count: 14, speed: 130, color: '#f97316', life: 0.4 });
             }
+            // Queue 3D explosion
+            this._explosionQueue.push({
+              x: enemy.x,
+              y: enemy.y,
+              color: (enemy.type === 'tank' || enemy.elite) ? 0xff4400 : 0xff6600,
+            });
             if (this.mode === 'arcade') this.enemyKillsThisWave += 1;
             this.stageDirector?.onEnemyKilled();
         const starVal = 12 + Math.floor(enemy.points / 40);
@@ -824,33 +850,41 @@ class Game {
   }
 
   draw() {
-    const { ctx, canvas } = this;
-    ctx.save();
-    if (this.screenShake > 0 && SkyForceSettings.screenShakeEnabled()) {
-      const s = this.screenShake * 6;
-      ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+    if (this._renderer3d) {
+      const now = performance.now();
+      const dt = this.lastTime ? Math.min((now - this.lastTime) / 1000, 0.05) : 0.016;
+      this._renderer3d.sync(this, dt);
+    } else {
+      // Fallback: original Canvas 2D draw if Three.js not loaded
+      const ctx = this.ctx;
+      const canvas = this.canvas;
+      ctx.save();
+      if (this.screenShake > 0 && SkyForceSettings.screenShakeEnabled()) {
+        const s = this.screenShake * 6;
+        ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      this.background.draw(ctx);
+      this.stars.draw(ctx);
+      this.powerups.draw(ctx);
+      this.enemies.draw(ctx, { horizonY: this.background.getHorizonY() });
+      this.destructibles.draw(ctx);
+      this.hostages.draw(ctx);
+      if (this.boss?.alive) this.boss.draw(ctx);
+      this.bullets.draw(ctx);
+      this.fx.draw(ctx);
+      this.runLoot.draw(ctx);
+      this.player.draw(ctx, {
+        horizonY: this.background.getHorizonY(),
+        scrollY: this.background.scrollY,
+      });
+      if (this.mode === 'stage') this._drawCheckpointMarker(ctx);
+      if (this.hitFlash > 0) {
+        ctx.fillStyle = `rgba(244, 63, 94, ${this.hitFlash * 0.35})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.restore();
     }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    this.background.draw(ctx);
-    this.stars.draw(ctx);
-    this.powerups.draw(ctx);
-    this.enemies.draw(ctx, { horizonY: this.background.getHorizonY() });
-    this.destructibles.draw(ctx);
-    this.hostages.draw(ctx);
-    if (this.boss?.alive) this.boss.draw(ctx);
-    this.bullets.draw(ctx);
-    this.fx.draw(ctx);
-    this.runLoot.draw(ctx);
-    this.player.draw(ctx, {
-      horizonY: this.background.getHorizonY(),
-      scrollY: this.background.scrollY,
-    });
-    if (this.mode === 'stage') this._drawCheckpointMarker(ctx);
-    if (this.hitFlash > 0) {
-      ctx.fillStyle = `rgba(244, 63, 94, ${this.hitFlash * 0.35})`;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    ctx.restore();
   }
 
   _drawCheckpointMarker(ctx) {

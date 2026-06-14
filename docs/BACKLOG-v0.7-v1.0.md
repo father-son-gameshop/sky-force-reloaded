@@ -47,11 +47,12 @@ Priority: **P0** (next sprint) → **P1** (v0.8–0.9) → **P2** (v1.0 polish) 
 
 ### SKY-704 — Temporary card drops + timer UI
 
+**Status:** Done  
 **Description:** Wire `temp_double_dmg` / `temp_star_rush` from collection-data; show active timer in hangar or HUD.  
 **Acceptance criteria:**
-- [ ] Rare drop from radar destroy (~3%)
-- [ ] Timer counts down in real time; effect applies next run(s) within window
-- [ ] Album section labels temporary vs permanent
+- [x] Rare drop from radar destroy (~3%)
+- [x] Timer counts down in real time; effect applies next run(s) within window
+- [x] Album section labels temporary vs permanent
 
 ---
 

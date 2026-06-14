@@ -27,3 +27,17 @@ version: 1
 ## Auto-learned (from logs)
 - runStars flat for 10 ticks while combat active
 - Section 1 stalled for 25 ticks
+
+## 2026-06-13 — ECON + FUN stalls fixed
+
+### ECON: runStars flat early
+- **Cause:** Agent ignored star pickups while combat was active
+- **Fix:** Added star-collection priority rule — move toward nearest star within 80px when not under threat (no bullet within 60px)
+- **Watch for:** runStars should start rising by turn 5 if stars are spawning
+
+### FUN: Section 1 stall > 25 ticks
+- **Cause:** Agent not advancing vertically when enemy density is low
+- **Fix:** Added forward-pressure bias when sectionsReached < 2 and < 3 enemies on screen
+- **Watch for:** sectionsReached should be >= 2 by turn 30
+- runStars flat for 10 ticks while combat active
+- Section 1 stalled for 25 ticks

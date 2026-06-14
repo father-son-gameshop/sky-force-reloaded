@@ -10,6 +10,7 @@ Pilot: **Sky Force Reloaded** (`/Users/haimengzhou/apps/sky-force-reloaded`)
 | S4 | `improve-loop.js` | Done |
 | S5 | `research/sky-force-reloaded.md` + `fetch-brief.js` | Done |
 | S6 | Skill v3 + `ai-agent/README.md` | Done |
+| S7 | **`game-log-design` skill** + `ai-agent/design/` reports | Spec done; scripts pending |
 
 Run the closed loop:
 
@@ -17,3 +18,20 @@ Run the closed loop:
 cd ai-agent
 node improve-loop.js --headless --generations 3
 ```
+
+### S7 — game-log-design (spec 2026-06-14)
+
+**Skill:** `/Users/haimengzhou/apps/ai-console/.claude/skills/game-log-design/`
+
+| Deliverable | Status |
+|-------------|--------|
+| `SKILL.md` + `DESIGN.md` | Done |
+| `references/output-template.md` | Done |
+| `references/diagnosis-taxonomy.md` | Done |
+| `references/profiles/sky-force-reloaded.md` | Done |
+| `ai-agent/design/README.md` | Done |
+| `ai-agent/design/trend-report.js` | Pending |
+| `ai-agent/design/trajectory.js` | Pending |
+| Extended tick fields (`weaponLevel`, `bossHpAtEnd` in metrics-history) | Pending |
+
+**Usage:** After improve-loop, run `game-log-design` to produce `ai-agent/design/YYYY-MM-DD-feature-report.md`, then `ticket-planning` for P0 items.
