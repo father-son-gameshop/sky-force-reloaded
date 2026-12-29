@@ -1,10 +1,14 @@
 # Sky Force Reloaded (Browser)
 
+*A game from [Father & Son Game Shop](https://github.com/father-son-gameshop).*
+
+![Arcade mode: the ship firing on a wave, with score, lives, shield and combo](docs/images/arcade.png)
+
 Vertical shoot-em-up in the browser, inspired by **Sky Force Reloaded** — scrolling starfield, twin-stick-style movement, wave-based enemies, shield + weapon power-ups.
 
 ## Play online
 
-**https://amenzhou.github.io/sky-force-reloaded/**
+**https://father-son-gameshop.github.io/sky-force-reloaded/**
 
 (GitHub Pages — deploys automatically on push to `main`.)
 
@@ -16,7 +20,7 @@ Double-click `sky_force_reloaded.html` or open from your editor preview.
 **Option B — local HTTP server (recommended if scripts fail to load)**
 
 ```bash
-cd /Users/haimengzhou/apps/sky-force-reloaded
+cd sky-force-reloaded   # the cloned repo folder
 python3 -m http.server 8766
 ```
 
