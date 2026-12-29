@@ -7,7 +7,7 @@ Feature design reports and planned analysis scripts for the **`game-log-design`*
 Full spec and instructions:
 
 ```
-/Users/haimengzhou/apps/ai-console/.claude/skills/game-log-design/
+.claude/skills/game-log-design/   (kept outside this repo)
 ├── SKILL.md
 ├── DESIGN.md
 └── references/
