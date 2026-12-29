@@ -1,7 +1,7 @@
 class HostageManager {
   constructor() {
     this.list = [];
-    this.rescueDuration = 2.5;
+    this.rescueDuration = 1.6;
     this.totalSpawned = 0;
     this.rescuedCount = 0;
   }
@@ -25,7 +25,7 @@ class HostageManager {
       if (!h.active || h.rescued) continue;
       h.sway += dt * 2;
       const dist = Math.hypot(player.x - h.x, player.y - h.y);
-      if (dist < h.radius + player.hitboxRadius + 8) {
+      if (dist < h.radius + player.hitboxRadius + 14) {
         h.progress += dt / this.rescueDuration;
         if (h.progress >= 1) {
           h.rescued = true;

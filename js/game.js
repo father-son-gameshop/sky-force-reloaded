@@ -25,6 +25,7 @@ class Game {
     this.rafId = 0;
     this.lastTime = 0;
     this.score = 0;
+    this.firstBloodDone = false;
     this.runStars = 0;
     this.wave = 1;
     this.lives = 3;
@@ -176,6 +177,12 @@ class Game {
         },
         onSpawnHostage: (id, x, y) => this.hostages.spawn(id, x, y),
         onSpawnDestructible: (type, x, y) => this.destructibles.spawn(type, x, y),
+        onSpawnPowerup: (type, x, y, ev) => {
+          this.powerups.spawn(x, y, type);
+          if (ev?.flash !== false) {
+            this.fx.burst(x, y, { count: 12, speed: 90, color: '#c084fc', life: 0.45 });
+          }
+        },
         onSpawnBoss: (ev) => this._spawnStageBoss(ev),
       });
       this.stageDirector.getWave = () => this.wave;
@@ -234,6 +241,7 @@ class Game {
   }
 
   update(rawDt) {
+    this._lastDt = rawDt;
     this._updateTimeScale(rawDt);
     const dt = rawDt * this.timeScale;
 
@@ -390,7 +398,18 @@ class Game {
     this.combo = Math.min(10, this.combo + 0.15);
     this.comboTimer = this.comboDecaySec;
     const points = Math.round(basePoints * this.combo);
+    const wasZero = this.score === 0;
     this.score += points;
+    if (wasZero && points > 0 && !this.firstBloodDone) {
+      this.firstBloodDone = true;
+      this.fx.burst(this.player.x, this.player.y - 18, {
+        count: 22,
+        speed: 130,
+        color: '#fde047',
+        life: 0.55,
+      });
+      this.callbacks.onNiceFeedback?.('FIRST BLOOD');
+    }
     if (prevCombo < 2 && this.combo >= 2) {
       this.callbacks.onNiceFeedback?.('NICE');
     } else if (prevCombo < 4 && this.combo >= 4) {
@@ -433,6 +452,37 @@ class Game {
     this.screenShake = 0.45;
     this.callbacks.onBossSpawn?.({ name: this.boss.name, wave: this.wave, stage: true });
     this.lastBannerText = this.boss.name ? `BOSS: ${this.boss.name}` : this.lastBannerText;
+    this.waveBannerTimer = 1.2;
+  }
+
+  _onBossSubmoduleDestroyed(side) {
+    if (!this.boss) return;
+    const offset = side === 'left' ? -this.boss.radius * 0.7 : this.boss.radius * 0.7;
+    const x = this.boss.x + offset;
+    const y = this.boss.y + this.boss.radius * 0.4;
+    this.fx.burst(x, y, { count: 18, speed: 140, color: '#fbbf24', life: 0.5 });
+    this._spawnStarJuice(x, y, 16, 8, (i, total) => ({
+      ox: Math.cos((i / total) * Math.PI * 2) * 22,
+      oy: Math.sin((i / total) * Math.PI * 2) * 22,
+    }));
+    this.runStars += 10;
+    this.screenShake = 0.22;
+    this.callbacks.onNiceFeedback?.(
+      side === 'left' ? 'LEFT CANNON DESTROYED' : 'RIGHT CANNON DESTROYED',
+    );
+  }
+
+  _applyBossHit(damage, hitX, hitY) {
+    const res = this.boss.takeDamage(damage, hitX, hitY);
+    if (res.submoduleKill) this._onBossSubmoduleDestroyed(res.submoduleKill);
+    this.bossHpPct = this.boss.hpPct;
+    if (res.killed) {
+      this._addScore(this.boss.points);
+      this.enemyKillsThisWave += 1;
+      this._onBossDefeated();
+      return true;
+    }
+    return false;
   }
 
   _onBossDefeated() {
@@ -647,8 +697,7 @@ class Game {
       }
     }
     if (this.boss?.alive) {
-      this.boss.takeDamage(Math.round(this.boss.maxHp * 0.2));
-      this.bossHpPct = this.boss.hpPct;
+      this._applyBossHit(Math.round(this.boss.maxHp * 0.2), this.boss.x, this.boss.y);
     }
   }
 
@@ -668,8 +717,7 @@ class Game {
       }
     }
     if (this.boss?.alive && Math.abs(this.boss.x - px) < 40 && this.boss.y > this.player.y) {
-      this.boss.takeDamage(dmg * 1.5);
-      this.bossHpPct = this.boss.hpPct;
+      this._applyBossHit(dmg * 1.5, px, this.player.y);
     }
   }
 
@@ -693,12 +741,7 @@ class Game {
         if (!bullet.active) continue;
         if (this._hit(bullet, this.boss)) {
           this.bullets.playerPool.release(bullet);
-          if (this.boss.takeDamage(bullet.damage)) {
-            this._addScore(this.boss.points);
-            this.enemyKillsThisWave += 1;
-            this._onBossDefeated();
-          }
-          break;
+          if (this._applyBossHit(bullet.damage, bullet.x, bullet.y)) break;
         }
       }
 
@@ -754,11 +797,7 @@ class Game {
         if (!bullet.active) continue;
         if (this._hit(bullet, this.boss)) {
           this.bullets.missilePool.release(bullet);
-          if (this.boss.takeDamage(bullet.damage)) {
-            this._addScore(this.boss.points);
-            this._onBossDefeated();
-          }
-          break;
+          if (this._applyBossHit(bullet.damage, bullet.x, bullet.y)) break;
         }
       }
     }
@@ -785,6 +824,16 @@ class Game {
 
     for (const pu of this.powerups.list) {
       if (!pu.active) continue;
+      if (pu.type === 'weapon' && this.player.weaponLevel < 3) {
+        const dx = pu.x - this.player.x;
+        const dy = pu.y - this.player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 120 && dist > 4) {
+          const pull = 140 * (this._lastDt || 0.016);
+          pu.x -= (dx / dist) * pull;
+          pu.y -= (dy / dist) * pull;
+        }
+      }
       if (this._hit(pu, this.player, 1.2, true)) {
         pu.active = false;
         this.player.applyPowerUp(pu.type);

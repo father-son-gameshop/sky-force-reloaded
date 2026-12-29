@@ -11,7 +11,7 @@
   "shieldSeekPct": 60,
   "shieldPickupRange": 155,
   "weaponSeekLevel": 4,
-  "weaponPickupRange": 150,
+  "weaponPickupRange": 170,
   "threatAheadYTop": 80,
   "threatAheadYBottom": 220,
   "threatNearX": 76,
@@ -23,7 +23,7 @@
     "maxHitsPer80Turns": 12,
     "maxHits": 12,
     "minScore": 5000,
-    "stageClear": false
+    "stageClear": true
   },
-  "lastTunedFrom": "cloud-lane-retune"
+  "lastTunedFrom": "fp-01-fp-02-manual"
 }

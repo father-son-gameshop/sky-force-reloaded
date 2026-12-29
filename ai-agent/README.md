@@ -10,7 +10,7 @@ npm install
 npx playwright install chromium
 
 # Stage 2 pilot (default improve-loop scenario)
-node agent.js --heuristic --headless --stage --stage-id 2 --turns 200 --tick 350
+node agent.js --heuristic --headless --stage --stage-id 2 --turns 250 --tick 350
 
 # Analyze latest log → markdown report
 node analyze-report.js

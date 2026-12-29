@@ -14,7 +14,7 @@ class PowerUpManager {
       x,
       y,
       type: type || 'weapon',
-      radius: 10,
+      radius: 16,
       active: true,
       wobble: Math.random() * Math.PI * 2,
     });
@@ -36,21 +36,56 @@ class PowerUpManager {
   draw(ctx) {
     for (const p of this.list) {
       if (!p.active) continue;
+      const color = COLORS[p.type] || '#fff';
+      const r = p.radius;
       ctx.save();
       ctx.translate(p.x, p.y);
-      ctx.strokeStyle = COLORS[p.type] || '#fff';
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+
+      // pulsing glow
+      const pulse = 0.5 + Math.sin(p.wobble * 2) * 0.5;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14 + pulse * 10;
+
+      // rounded gem badge (rotated square)
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      const s = r * 0.95;
+      const c = r * 0.3;
       ctx.beginPath();
-      ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+      ctx.moveTo(-s + c, -s);
+      ctx.arcTo(s, -s, s, s, c);
+      ctx.arcTo(s, s, -s, s, c);
+      ctx.arcTo(-s, s, -s, -s, c);
+      ctx.arcTo(-s, -s, s, -s, c);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = COLORS[p.type];
-      ctx.font = 'bold 10px Rajdhani, sans-serif';
+      ctx.rotate(-Math.PI / 4);
+      ctx.shadowBlur = 0;
+
+      // upward chevrons — universal "upgrade" cue
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 2; i += 1) {
+        const oy = -r * 0.05 + i * r * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.42, oy + r * 0.18);
+        ctx.lineTo(0, oy - r * 0.18);
+        ctx.lineTo(r * 0.42, oy + r * 0.18);
+        ctx.stroke();
+      }
+
+      // small type icon below the chevrons
+      ctx.fillStyle = color;
+      ctx.font = 'bold 9px Rajdhani, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const label = p.type === 'weapon' ? 'W' : p.type === 'shield' ? 'S' : '♥';
-      ctx.fillText(label, 0, 1);
+      const label = p.type === 'weapon' ? 'PWR' : p.type === 'shield' ? 'DEF' : 'HP';
+      ctx.fillText(label, 0, r * 0.62);
       ctx.restore();
     }
   }

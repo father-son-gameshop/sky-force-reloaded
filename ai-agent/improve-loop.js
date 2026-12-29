@@ -28,9 +28,31 @@ const GENERATIONS = parseInt(genStr || '3', 10);
 const WRITE_BACKLOG = !rawArgs.includes('--no-backlog');
 const SKIP_MEMORY = rawArgs.includes('--skip-memory');
 
-const DEFAULT_AGENT_ARGS = ['--heuristic', '--stage', '--stage-id', '2', '--turns', '200', '--tick', '350', '--headless'];
-const mergedAgentArgs = agentArgs.length ? agentArgs : DEFAULT_AGENT_ARGS;
-if (!mergedAgentArgs.includes('--heuristic')) mergedAgentArgs.unshift('--heuristic');
+const DEFAULT_AGENT_ARGS = ['--heuristic', '--stage', '--stage-id', '2', '--turns', '250', '--tick', '350', '--headless'];
+
+/** User flags (--headless, etc.) merge onto defaults — never replace stage scenario. */
+function buildAgentArgs(userArgs) {
+  const args = [...DEFAULT_AGENT_ARGS];
+  const skip = new Set(['--heuristic', '--headless', '--stage', '--stage-id', '--turns', '--tick']);
+  for (let i = 0; i < userArgs.length; i += 1) {
+    const a = userArgs[i];
+    if (skip.has(a)) continue;
+    if (a.startsWith('--') && userArgs[i + 1] && !userArgs[i + 1].startsWith('--')) {
+      const key = a;
+      const val = userArgs[i + 1];
+      const keyIdx = args.indexOf(key);
+      if (keyIdx >= 0) args[keyIdx + 1] = val;
+      else args.push(key, val);
+      i += 1;
+      continue;
+    }
+    if (!args.includes(a)) args.push(a);
+  }
+  if (!args.includes('--heuristic')) args.unshift('--heuristic');
+  return args;
+}
+
+const mergedAgentArgs = buildAgentArgs(agentArgs);
 
 function runAgent() {
   const res = spawnSync('node', ['agent.js', ...mergedAgentArgs], {

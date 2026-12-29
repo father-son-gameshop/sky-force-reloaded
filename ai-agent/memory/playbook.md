@@ -41,3 +41,10 @@ version: 1
 - **Watch for:** sectionsReached should be >= 2 by turn 30
 - runStars flat for 10 ticks while combat active
 - Section 1 stalled for 25 ticks
+- Section 1 stalled for 25 ticks
+- Section 1 stalled for 25 ticks
+- Section 1 stalled for 25 ticks
+- runStars flat for 10 ticks while combat active
+- Section 1 stalled for 25 ticks
+- runStars flat for 10 ticks while combat active
+- Section 1 stalled for 25 ticks

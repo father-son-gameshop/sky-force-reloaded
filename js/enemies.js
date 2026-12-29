@@ -118,62 +118,71 @@ function makeEnemy(typeKey, x, y, wave, opts = {}) {
   return enemy;
 }
 
-function drawScout(ctx, e) {
+// Draws an aircraft silhouette flying nose-down (+y = forward, toward the player).
+// cfg: { wingSpan, wingSweep, noseLen, tailSpan, lineWidth, cockpit }
+function drawPlane(ctx, e, cfg) {
+  const r = e.radius;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = cfg.lineWidth || 1.5;
+
+  // main wings — swept back from the body
   ctx.fillStyle = e.color;
   ctx.strokeStyle = e.accent;
-  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(0, e.radius);
-  ctx.lineTo(e.radius * 0.55, -e.radius * 0.2);
-  ctx.lineTo(0, -e.radius * 0.85);
-  ctx.lineTo(-e.radius * 0.55, -e.radius * 0.2);
+  ctx.moveTo(0, r * 0.4);
+  ctx.lineTo(r * cfg.wingSpan, r * cfg.wingSweep);
+  ctx.lineTo(r * 0.22, -r * 0.2);
+  ctx.lineTo(-r * 0.22, -r * 0.2);
+  ctx.lineTo(-r * cfg.wingSpan, r * cfg.wingSweep);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+
+  // fuselage — long body from nose to tail
+  ctx.beginPath();
+  ctx.moveTo(0, r * cfg.noseLen);
+  ctx.lineTo(r * 0.28, r * 0.1);
+  ctx.lineTo(r * 0.22, -r * 0.95);
+  ctx.lineTo(-r * 0.22, -r * 0.95);
+  ctx.lineTo(-r * 0.28, r * 0.1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // horizontal tailplane at the rear
   ctx.fillStyle = e.accent;
-  ctx.fillRect(-e.radius * 0.9, -e.radius * 0.15, e.radius * 0.35, 3);
-  ctx.fillRect(e.radius * 0.55, -e.radius * 0.15, e.radius * 0.35, 3);
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.5);
+  ctx.lineTo(r * cfg.tailSpan, -r * 0.95);
+  ctx.lineTo(-r * cfg.tailSpan, -r * 0.95);
+  ctx.closePath();
+  ctx.fill();
+
+  // canopy / cockpit near the nose
+  ctx.fillStyle = cfg.cockpit || '#0f172a';
+  ctx.beginPath();
+  ctx.ellipse(0, r * 0.42, r * 0.18, r * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawScout(ctx, e) {
+  drawPlane(ctx, e, { wingSpan: 1.2, wingSweep: -0.4, noseLen: 1.25, tailSpan: 0.5 });
 }
 
 function drawFighter(ctx, e) {
-  ctx.fillStyle = '#1e1b4b';
-  ctx.fillRect(-e.radius * 0.35, -e.radius * 0.5, e.radius * 0.7, e.radius * 1.1);
-  ctx.fillStyle = e.color;
-  ctx.beginPath();
-  ctx.moveTo(0, e.radius);
-  ctx.lineTo(e.radius * 0.95, -e.radius * 0.35);
-  ctx.lineTo(0, -e.radius * 0.75);
-  ctx.lineTo(-e.radius * 0.95, -e.radius * 0.35);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = e.accent;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = e.accent;
-  ctx.beginPath();
-  ctx.arc(-e.radius * 0.55, e.radius * 0.15, 3, 0, Math.PI * 2);
-  ctx.arc(e.radius * 0.55, e.radius * 0.15, 3, 0, Math.PI * 2);
-  ctx.fill();
+  drawPlane(ctx, e, { wingSpan: 1.35, wingSweep: -0.55, noseLen: 1.3, tailSpan: 0.6, lineWidth: 2, cockpit: '#22d3ee' });
+  const r = e.radius;
+  // glowing wingtip lights
   ctx.fillStyle = '#f0abfc';
-  ctx.fillRect(-e.radius * 1.05, -e.radius * 0.1, e.radius * 0.45, 4);
-  ctx.fillRect(e.radius * 0.6, -e.radius * 0.1, e.radius * 0.45, 4);
+  ctx.beginPath();
+  ctx.arc(-r * 1.3, -r * 0.5, 2.5, 0, Math.PI * 2);
+  ctx.arc(r * 1.3, -r * 0.5, 2.5, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function drawDiver(ctx, e) {
-  ctx.fillStyle = e.color;
-  ctx.strokeStyle = e.accent;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, e.radius * 1.1);
-  ctx.lineTo(e.radius * 0.7, -e.radius * 0.3);
-  ctx.lineTo(0, -e.radius);
-  ctx.lineTo(-e.radius * 0.7, -e.radius * 0.3);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = e.accent;
-  ctx.fillRect(-e.radius * 1.2, 0, e.radius * 0.5, 3);
-  ctx.fillRect(e.radius * 0.7, 0, e.radius * 0.5, 3);
+  // sleek interceptor: tight, heavily-swept delta wings
+  drawPlane(ctx, e, { wingSpan: 0.95, wingSweep: -0.7, noseLen: 1.35, tailSpan: 0.42, lineWidth: 2, cockpit: '#a5f3fc' });
 }
 
 function drawTank(ctx, e) {

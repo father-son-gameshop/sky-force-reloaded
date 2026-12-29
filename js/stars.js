@@ -10,7 +10,7 @@ class StarManager {
       vx: (Math.random() - 0.5) * 40,
       vy: 30 + Math.random() * 20,
       value,
-      radius: 6,
+      radius: 11,
       active: true,
       wobble: Math.random() * Math.PI * 2,
     });
@@ -41,22 +41,31 @@ class StarManager {
       if (!s.active) continue;
       ctx.save();
       ctx.translate(s.x, s.y);
+      ctx.rotate(Math.sin(s.wobble) * 0.15);
       ctx.fillStyle = '#fbbf24';
-      ctx.shadowColor = '#f59e0b';
-      ctx.shadowBlur = 16;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 26;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#fde68a';
+      // classic 5-pointed star
+      const spikes = 5;
+      const outer = s.radius * 1.15;
+      const inner = s.radius * 0.48;
       ctx.beginPath();
-      ctx.moveTo(0, -s.radius * 1.1);
-      ctx.lineTo(s.radius * 0.32, -s.radius * 0.32);
-      ctx.lineTo(s.radius * 1.05, 0);
-      ctx.lineTo(s.radius * 0.32, s.radius * 0.32);
-      ctx.lineTo(0, s.radius * 1.1);
-      ctx.lineTo(-s.radius * 0.32, s.radius * 0.32);
-      ctx.lineTo(-s.radius * 1.05, 0);
-      ctx.lineTo(-s.radius * 0.32, -s.radius * 0.32);
+      for (let i = 0; i < spikes * 2; i += 1) {
+        const rad = i % 2 === 0 ? outer : inner;
+        const ang = (Math.PI / spikes) * i - Math.PI / 2;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.shadowBlur = 6;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.arc(0, 0, s.radius * 0.28, 0, Math.PI * 2);
       ctx.fill();

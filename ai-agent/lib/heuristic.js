@@ -126,6 +126,42 @@ function avoidRepeat(action, lastAction, streak, turn) {
   return alts[turn % alts.length];
 }
 
+function pickHostageMove(state, px, py, cfg, lastAction, sameActionStreak, turn) {
+  const activeHostages = (state.hostages || []).filter((h) => (h.progress ?? 0) < 1);
+  if (
+    activeHostages.length === 0
+    || state.bossActive
+    || (state.hostagesTotal ?? 0) <= (state.hostagesRescued ?? 0)
+  ) {
+    return null;
+  }
+
+  const inProgress = activeHostages.find((h) => (h.progress ?? 0) > 0.05);
+  const target = inProgress || findNearest(activeHostages, px, py, 360);
+  if (!target) return null;
+
+  const dist = Math.hypot(target.x - px, target.y - py);
+  const hoverRadius = (target.radius || 26) + 16;
+  const bullets = state.enemyBullets || [];
+  const rescueMode = inProgress || dist < 200;
+  const threatRadius = dist <= hoverRadius ? 38 : rescueMode ? 55 : 80;
+
+  if (isUnderThreat(state, px, py, threatRadius) && !inProgress) return null;
+  if (!rescueMode && bullets.length > cfg.bulletHellThreshold + 6) return null;
+
+  if (dist <= hoverRadius) {
+    if (dist > 6) {
+      return avoidRepeat(moveToward(px, py, target.x, target.y), lastAction, sameActionStreak, turn);
+    }
+    return avoidRepeat('wait', lastAction, sameActionStreak, turn);
+  }
+
+  if (dist < 320) {
+    return avoidRepeat(moveToward(px, py, target.x, target.y), lastAction, sameActionStreak, turn);
+  }
+  return null;
+}
+
 export function pickHeuristicMove(state, turn, cfg, context = {}) {
   const { lastAction = null, sameActionStreak = 0, stageHints = null } = context;
   if (!state?.running) return 'wait';
@@ -140,6 +176,29 @@ export function pickHeuristicMove(state, turn, cfg, context = {}) {
 
   const sectionHint = stageHints?.sectionHints?.[String(section)];
   const preferCenter = sectionHint || (stageHints?.tips?.some((t) => /fuel depot|bombardment/i.test(t)) && section >= 3);
+
+  const px = state.playerX;
+  const py = state.playerY;
+
+  const hostageMove = pickHostageMove(state, px, py, cfg, lastAction, sameActionStreak, turn);
+  if (hostageMove) return hostageMove;
+
+  // Weapon pickup in flight lane — prioritize over bullet-weave when close and safe
+  if (!state.bossActive && state.weaponLevel < cfg.weaponSeekLevel) {
+    const weapon = nearestPickup(state, 'weapon');
+    if (weapon) {
+      const wDist = Math.hypot(weapon.x - px, weapon.y - py);
+      const seekRange = weaponRange + (weapon.y <= py + 30 ? 80 : 0);
+      if (wDist < seekRange && !isUnderThreat(state, px, py, 50)) {
+        return avoidRepeat(
+          moveToward(px, py, weapon.x, weapon.y),
+          lastAction,
+          sameActionStreak,
+          turn,
+        );
+      }
+    }
+  }
 
   if (bullets.length > cfg.bulletHellThreshold || state.boss) {
     let action;
@@ -166,6 +225,8 @@ export function pickHeuristicMove(state, turn, cfg, context = {}) {
         action = 'move_down';
       } else if (dodge) {
         action = dodge;
+      } else if (state.bossDamageWindow || state.boss?.damageWindow) {
+        action = moveToward(state.playerX, state.playerY, state.boss?.x ?? lane.anchorX, engageY);
       } else if (preferCenter) {
         action = moveToward(state.playerX, state.playerY, lane.anchorX, engageY);
       } else {
@@ -194,8 +255,6 @@ export function pickHeuristicMove(state, turn, cfg, context = {}) {
 
   // Star collection: only chase stars that are very close AND strictly above the player
   // (stars below cause oscillation with the forward-pressure rule)
-  const px = state.playerX;
-  const py = state.playerY;
   const nearStar = findNearest(
     (state.stars || []).filter(s => s.y < py + 20),  // only stars ahead or lateral
     px, py, 55

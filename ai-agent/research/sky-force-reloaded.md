@@ -42,6 +42,10 @@
 
 ---
 
+## Agent-derived (2026-06-14)
+
+Stage-2 agent logs (3×200-turn valid runs) show a **repeatable failure mode**: section 4 and Dreadnought reached (`bossTicks` 16–18) but **`bossHpAtEnd ~97%`** with **`weaponLevelEnd` stuck at 1**. Opening score stays 0 until turns 21–26. Hostage rescues 0/3 — agent lacks hover logic (game UX deferred). Priority features: early section-1 targets, guaranteed flight-lane W drop before section 2, then SKY-804 boss damage windows. Full report: `ai-agent/design/2026-06-14-feature-report.md`.
+
 ## How to use
 
 ```bash

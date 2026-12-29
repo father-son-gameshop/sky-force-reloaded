@@ -1012,12 +1012,22 @@ window.__SKY_FORCE__ = {
       boss: game.boss?.alive ? {
         x: Math.round(game.boss.x), y: Math.round(game.boss.y),
         radius: game.boss.radius, hpPct: Math.round(game.boss.hpPct),
+        damageWindow: !!game.boss.damageWindow,
+        cannonsAlive: game.boss.cannonsAlive ?? 0,
       } : null,
+      bossDamageWindow: !!(game.boss?.alive && game.boss.damageWindow),
       powerups: game.powerups.list.filter((p) => p.active).map((p) => ({
         x: Math.round(p.x), y: Math.round(p.y), type: p.type,
       })),
       stars: game.stars.list.filter((s) => s.active).map((s) => ({
         x: Math.round(s.x), y: Math.round(s.y), value: s.value,
+      })),
+      hostages: game.hostages.list.filter((h) => h.active && !h.rescued).map((h) => ({
+        id: h.id,
+        x: Math.round(h.x),
+        y: Math.round(h.y),
+        radius: h.radius,
+        progress: Math.round(h.progress * 100) / 100,
       })),
     };
   },

@@ -92,6 +92,9 @@ class StageDirector {
       case 'spawnDestructible':
         this.callbacks.onSpawnDestructible?.(ev.destructible || ev.type, ev.x * this.w, ev.y * this.h);
         break;
+      case 'spawnPowerup':
+        this.callbacks.onSpawnPowerup?.(ev.type || 'weapon', ev.x * this.w, ev.y * this.h, ev);
+        break;
       case 'stageComplete':
         this.running = false;
         this.callbacks.onStageComplete?.(this._medalSnapshot());
