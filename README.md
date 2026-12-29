@@ -1,5 +1,7 @@
 # Sky Force Reloaded (Browser)
 
+**▶ [Play now](https://father-son-gameshop.github.io/sky-force-reloaded/)**
+
 *A game from [Father & Son Game Shop](https://github.com/father-son-gameshop).*
 
 ![Arcade mode: the ship firing on a wave, with score, lives, shield and combo](docs/images/arcade.png)
